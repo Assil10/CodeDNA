@@ -1,0 +1,101 @@
+# CodeDNA
+
+**Repository Intelligence and Architectural Evolution Prediction Platform**
+
+CodeDNA turns a Git repository into a versioned, measurable, and explorable model of its
+architecture — both *as it is now* and *how it got here*.
+
+## What makes CodeDNA different from conventional static analysis tools
+
+Most static analyzers describe a single snapshot: current imports, current complexity, current
+cycles. CodeDNA adds three capabilities that snapshot-only tools cannot provide:
+
+1. **Historical reconstruction.** Commits, file changes, renames, deletions, snapshots, code churn,
+   and co-change patterns are first-class data, not an afterthought. Components that are structurally
+   separate but repeatedly modified together become visible.
+2. **Explainable, evidence-backed risk indicators.** Every finding records its formula, supporting
+   metrics, historical evidence, confidence/evidence completeness, and a concrete investigation
+   suggestion. Deterministic indicators are stored separately from ML outputs — no opaque scores.
+3. **Honest, temporally validated prediction research.** A module-level instability prediction task
+   with fixed lookback/label windows, purged time-based splits, simple historical-frequency
+   baselines, calibration, and per-period evaluation. If a repository has too little history, the
+   system reports that no validated model is available rather than fabricating predictions.
+
+This is an open-source engineering and research project. The predictive engine is explicitly
+**experimental**; descriptive and deterministic analyses are the stable foundation.
+
+## Current status
+
+| Milestone | Status |
+| --- | --- |
+| M0 — Foundation | Implemented |
+| M1 — Git Intelligence | Planned |
+| M2 — Static Code Analysis | Planned |
+| M3 — Architecture Graph | Planned |
+| M4 — Evolution Engine | Planned |
+| M5 — Risk Engine | Planned |
+| M6 — Predictive ML | Planned |
+| M7 — Backend Completion | Planned |
+| M8 — Frontend Implementation | Planned |
+| M9 — System Integration | Planned |
+| M10 — Final Release | Planned |
+
+M0 delivers the repository structure, typed configuration, structured JSON logging, FastAPI health
+endpoints, React/Vite/Tailwind application shell, Docker Compose foundation, CI, documentation, and
+automated checks. Analysis features begin in M1.
+
+## Technology stack
+
+- **Backend:** Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PostgreSQL
+- **Analysis:** GitPython, Tree-sitter, Python AST, NetworkX, Radon, Pandas, NumPy
+- **ML:** Scikit-learn, XGBoost, SHAP (PyTorch only if justified by measured results)
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Cytoscape.js, Recharts
+- **Infrastructure:** Docker, Docker Compose, Redis, Celery, GitHub Actions, Pytest, Playwright
+
+## Quick start (Docker Compose)
+
+```bash
+cp .env.example .env
+docker compose -f infra/docker-compose.yml up --build
+```
+
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000/api/v1/health
+- OpenAPI docs: http://localhost:8000/docs
+
+## Local development
+
+Windows (PowerShell):
+
+```powershell
+py -3.12 -m venv backend\.venv
+backend\.venv\Scripts\python -m pip install -e "backend[dev]"
+Push-Location backend; .\.venv\Scripts\python -m pytest; Pop-Location
+cd frontend; npm install; npm test; npm run build
+```
+
+Or run all checks from the repository root with `./scripts/check.ps1` (Windows) or
+`./scripts/check.sh` (Linux/macOS).
+
+See [docs/development-guide.md](docs/development-guide.md) for details and
+[.env.example](.env.example) for all configuration variables.
+
+## Documentation
+
+- [Architecture](docs/architecture.md) · [System design](docs/system-design.md)
+- [Development guide](docs/development-guide.md)
+- Architecture diagram: [docs/diagrams/architecture.mmd](docs/diagrams/architecture.mmd)
+
+Further module documents (`git-analysis.md`, `static-analysis.md`, `graph-engine.md`,
+`evolution-analysis.md`, `risk-model.md`, `ml-methodology.md`, `api-reference.md`, `security.md`,
+`database-schema.md`, `research-limitations.md`) are written alongside their respective milestones.
+
+## Security principles
+
+Analyzed repositories are treated as **untrusted input**: clone hosts and resource limits are
+configured centrally, paths are validated before use, and source code is parsed as text — never
+executed. See `CODENA_ALLOWED_CLONE_HOSTS` and `CODENA_MAX_*` in [.env.example](.env.example).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

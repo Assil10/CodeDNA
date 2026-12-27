@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+build/
+dist/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+
+# Secrets and credentials (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*credentials*.json
+service-account*.json
+
+# Generated analysis artifacts, local datasets, cloned repositories
+artifacts/
+storage/
+data/
+repos/
+.codena/
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.pkl
+*.joblib
+*.onnx
+*.pt
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+*.tmp
+~$*
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

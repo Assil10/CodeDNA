@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-codena}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-codena}
+      POSTGRES_DB: ${POSTGRES_DB:-codena}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-codena} -d ${POSTGRES_DB:-codena}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ../backend
+    environment:
+      CODENA_ENVIRONMENT: ${CODENA_ENVIRONMENT:-dev}
+      CODENA_LOG_LEVEL: ${CODENA_LOG_LEVEL:-INFO}
+      CODENA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-codena}:${POSTGRES_PASSWORD:-codena}@db:5432/${POSTGRES_DB:-codena}
+      CODENA_REDIS_URL: redis://redis:6379/0
+      CODENA_CELERY_BROKER_URL: redis://redis:6379/1
+      CODENA_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      CODENA_ARTIFACT_ROOT: /app/artifacts
+      CODENA_CLONE_ROOT: /app/repos
+    volumes:
+      - codena_artifacts:/app/artifacts
+      - codena_repos:/app/repos
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ../frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
+  codena_artifacts:
+  codena_repos:

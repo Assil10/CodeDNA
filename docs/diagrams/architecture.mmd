@@ -1,0 +1,45 @@
+flowchart TB
+    subgraph Client["Frontend (React + TS + Vite + Tailwind)"]
+        UI["Pages: Overview · Explorer · Graph · Timeline · Risk · Predictions · Reports"]
+        CY["Cytoscape.js graph renderer"]
+        CH["Recharts metrics"]
+        UI --> CY
+        UI --> CH
+    end
+
+    subgraph API["Backend (FastAPI modular monolith)"]
+        R["REST API / Pydantic schemas"]
+        O["Analysis orchestration / Celery tasks"]
+        subgraph Analysis["Analysis Modules"]
+            G["M1 Git Intelligence"]
+            S["M2 Static Analysis (Tree-sitter / AST)"]
+            AG["M3 Architectural Graph (NetworkX)"]
+            EV["M4 Evolution Engine"]
+            RK["M5 Deterministic Risk Engine"]
+            ML["M6 Predictive Instability Engine (experimental)"]
+            EX["Architecture Explanation Engine"]
+            REP["Reporting (JSON / PDF)"]
+        end
+        R --> O
+        O --> G --> S --> AG
+        AG --> EV
+        AG --> RK
+        EV --> RK
+        AG --> ML
+        EV --> ML
+        RK --> EX
+        ML --> EX
+        EX --> REP
+    end
+
+    subgraph Storage["Persistence"]
+        PG[("PostgreSQL: normalized entities, metrics, findings, experiments")]
+        ART[("Filesystem artifacts: graphs, snapshots, models, PDFs")]
+        RED[("Redis: Celery broker / cache")]
+    end
+
+    UI -->|"/api/v1"| R
+    O --> PG
+    O --> ART
+    O --> RED
+    REP --> ART
