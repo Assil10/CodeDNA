@@ -15,7 +15,7 @@ evolution analysis, deterministic risk detection, and experimental ML.
 | `app/api` | FastAPI routers and Pydantic request/response schemas | M0, M3, M5, M7 |
 | `app/db` | SQLAlchemy models, session management, Alembic migrations | M7 (foundation in M0) |
 | `app/modules/git_intel` | Clone/import, commits, file changes, branches, contributors | Implemented (M1) |
-| `app/modules/static_analysis` | Pluggable Python/JS/TS Tree-sitter & AST parsers | M2 |
+| `app/modules/static_analysis` | Pluggable Python/JS/TS Tree-sitter & AST parsers | Implemented (M2) |
 | `app/modules/graph` | Typed directed graph, aggregation, cycles, metrics | M3 |
 | `app/modules/evolution` | Churn, co-change, snapshots, temporal coupling | M4 |
 | `app/modules/risk` | Deterministic indicators, evidence, hotspot detection | M5 |

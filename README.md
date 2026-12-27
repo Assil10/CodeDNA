@@ -30,7 +30,7 @@ This is an open-source engineering and research project. The predictive engine i
 | --- | --- |
 | M0 — Foundation | Implemented |
 | M1 — Git Intelligence | Implemented |
-| M2 — Static Code Analysis | Planned |
+| M2 — Static Code Analysis | Implemented |
 | M3 — Architecture Graph | Planned |
 | M4 — Evolution Engine | Planned |
 | M5 — Risk Engine | Planned |
@@ -42,8 +42,10 @@ This is an open-source engineering and research project. The predictive engine i
 
 M0 delivers the repository foundation (typed configuration, structured logging, health endpoints,
 frontend shell, Docker Compose, CI). M1 adds safe repository cloning/import, commit and file-change
-extraction, branch/contributor inspection, historical tree access, and incremental reanalysis.
-Module documentation: [Git analysis](docs/git-analysis.md).
+extraction, branch/contributor inspection, historical tree access, and incremental reanalysis. M2
+adds pluggable Python/JS/TS static parsing into a shared IR with imports, symbols, complexity metrics,
+and historical snapshot analysis. Module documentation: [Git analysis](docs/git-analysis.md),
+[Static analysis](docs/static-analysis.md).
 
 ## Technology stack
 
