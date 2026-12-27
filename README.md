@@ -29,7 +29,7 @@ This is an open-source engineering and research project. The predictive engine i
 | Milestone | Status |
 | --- | --- |
 | M0 — Foundation | Implemented |
-| M1 — Git Intelligence | Planned |
+| M1 — Git Intelligence | Implemented |
 | M2 — Static Code Analysis | Planned |
 | M3 — Architecture Graph | Planned |
 | M4 — Evolution Engine | Planned |
@@ -40,9 +40,10 @@ This is an open-source engineering and research project. The predictive engine i
 | M9 — System Integration | Planned |
 | M10 — Final Release | Planned |
 
-M0 delivers the repository structure, typed configuration, structured JSON logging, FastAPI health
-endpoints, React/Vite/Tailwind application shell, Docker Compose foundation, CI, documentation, and
-automated checks. Analysis features begin in M1.
+M0 delivers the repository foundation (typed configuration, structured logging, health endpoints,
+frontend shell, Docker Compose, CI). M1 adds safe repository cloning/import, commit and file-change
+extraction, branch/contributor inspection, historical tree access, and incremental reanalysis.
+Module documentation: [Git analysis](docs/git-analysis.md).
 
 ## Technology stack
 
