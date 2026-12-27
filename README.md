@@ -33,7 +33,7 @@ This is an open-source engineering and research project. The predictive engine i
 | M2 — Static Code Analysis | Implemented |
 | M3 — Architecture Graph | Implemented |
 | M4 — Evolution Engine | Implemented |
-| M5 — Risk Engine | Planned |
+| M5 — Risk Engine | Implemented |
 | M6 — Predictive ML | Planned |
 | M7 — Backend Completion | Planned |
 | M8 — Frontend Implementation | Planned |
@@ -46,9 +46,11 @@ extraction, branch/contributor inspection, historical tree access, and increment
 adds pluggable Python/JS/TS static parsing into a shared IR with imports, symbols, complexity metrics,
 and historical snapshot analysis. M3 builds relationship-typed file and package graphs with
 edge-scoped metrics, cycle detection, and Cytoscape/JSON serialization. M4 reconstructs rename-aware
-churn, co-change coupling, and leakage-safe historical snapshots. Module documentation:
-[Git analysis](docs/git-analysis.md), [Static analysis](docs/static-analysis.md),
-[Architecture graph](docs/graph-engine.md), [Evolution engine](docs/evolution-analysis.md).
+churn, co-change coupling, and leakage-safe historical snapshots. M5 produces deterministic,
+evidence-backed risk findings with explicit formulas, metrics, and investigation guidance.
+Module documentation: [Git analysis](docs/git-analysis.md), [Static analysis](docs/static-analysis.md),
+[Architecture graph](docs/graph-engine.md), [Evolution engine](docs/evolution-analysis.md),
+[Risk model](docs/risk-model.md).
 
 ## Technology stack
 
