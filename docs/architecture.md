@@ -17,7 +17,7 @@ evolution analysis, deterministic risk detection, and experimental ML.
 | `app/modules/git_intel` | Clone/import, commits, file changes, branches, contributors | Implemented (M1) |
 | `app/modules/static_analysis` | Pluggable Python/JS/TS Tree-sitter & AST parsers | Implemented (M2) |
 | `app/modules/graph` | Typed directed graph, aggregation, cycles, metrics | Implemented (M3) |
-| `app/modules/evolution` | Churn, co-change, snapshots, temporal coupling | M4 |
+| `app/modules/evolution` | Churn, co-change, snapshots, temporal coupling | Implemented (M4) |
 | `app/modules/risk` | Deterministic indicators, evidence, hotspot detection | M5 |
 | `app/modules/ml` | Dataset generation, leakage-safe backtesting, models, explanations | M6 |
 | `app/modules/explanation` | Grounded natural-language explanations from stored evidence | M7 |
