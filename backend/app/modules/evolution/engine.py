@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from heapq import heapify, heappop, heappush
 from itertools import combinations
 
 from app.modules.evolution.models import (
@@ -231,8 +233,44 @@ class _EvolutionState:
 
 
 def _chronological(history: CommitHistory) -> list[CommitDetail]:
-    """Return commits oldest-first, ordered by author date with SHA tie-breaking."""
-    return sorted(history.commits, key=lambda item: (item.commit.author_date, item.commit.sha))
+    """Order commits oldest-first by author date, respecting parent-before-child causality.
+
+    Git timestamps have one-second resolution, so fast successive commits often share an
+    identical `author_date`. Sorting by SHA alone could then place a child before its parent
+    and corrupt cumulative snapshots. Kahn's algorithm with a `(author_date, sha)` min-heap
+    preserves date ordering whenever distinct while guaranteeing topological order on ties.
+    Shallow or alien-parent histories append any unresolved commits in deterministic order.
+    """
+    by_sha = {item.commit.sha: item for item in history.commits}
+    children: dict[str, list[str]] = defaultdict(list)
+    in_degree: dict[str, int] = {}
+    for sha, detail in by_sha.items():
+        present_parents = {p for p in detail.commit.parents if p in by_sha and p != sha}
+        in_degree[sha] = len(present_parents)
+        for parent in present_parents:
+            children[parent].append(sha)
+
+    def priority(sha: str) -> tuple[datetime, str]:
+        return (by_sha[sha].commit.author_date, sha)
+
+    ready = [priority(sha) for sha, degree in in_degree.items() if degree == 0]
+    heapify(ready)
+    ordered: list[CommitDetail] = []
+    seen: set[str] = set()
+    while ready:
+        _, sha = heappop(ready)
+        seen.add(sha)
+        ordered.append(by_sha[sha])
+        for child in children[sha]:
+            in_degree[child] -= 1
+            if in_degree[child] == 0:
+                heappush(ready, priority(child))
+
+    unresolved = sorted(
+        (by_sha[sha] for sha in by_sha if sha not in seen),
+        key=lambda item: (item.commit.author_date, item.commit.sha),
+    )
+    return [*ordered, *unresolved]
 
 
 class EvolutionEngine:
@@ -359,3 +397,35 @@ class EvolutionEngine:
                 max_co_change_pairs=self._max_co_change_pairs,
                 warnings=[],
             )
+
+    def head_snapshot(self, history: CommitHistory) -> EvolutionSnapshot:
+        """Return cumulative file state after the final commit, for current-state inference.
+
+        `changed_in_commit` is empty because there is no known next commit to label.
+        """
+        state = _EvolutionState()
+        chronological = _chronological(history)
+        for commit in chronological:
+            state.apply_commit(
+                commit,
+                max_files_per_commit=self._max_files_per_commit,
+                max_co_change_pairs=self._max_co_change_pairs,
+                warnings=[],
+            )
+        last = chronological[-1].commit if chronological else None
+        return EvolutionSnapshot(
+            commit_sha=last.sha if last else "",
+            commit_date=last.author_date if last else datetime.min.replace(tzinfo=UTC),
+            files={
+                path: FileSnapshotStats(
+                    change_count=item.change_count,
+                    insertions=item.insertions,
+                    deletions=item.deletions,
+                    churn=item.churn,
+                    unique_contributors=len(item.contributors),
+                    is_alive=item.is_alive,
+                )
+                for path, item in sorted(state.states.items())
+            },
+            changed_in_commit=(),
+        )

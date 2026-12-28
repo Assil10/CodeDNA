@@ -19,7 +19,7 @@ evolution analysis, deterministic risk detection, and experimental ML.
 | `app/modules/graph` | Typed directed graph, aggregation, cycles, metrics | Implemented (M3) |
 | `app/modules/evolution` | Churn, co-change, snapshots, temporal coupling | Implemented (M4) |
 | `app/modules/risk` | Deterministic indicators, evidence, hotspot detection | Implemented (M5) |
-| `app/modules/ml` | Dataset generation, leakage-safe backtesting, models, explanations | M6 |
+| `app/modules/ml` | Dataset generation, leakage-safe backtesting, models, explanations | Implemented (M6) |
 | `app/modules/explanation` | Grounded natural-language explanations from stored evidence | M7 |
 | `app/modules/reporting` | JSON and PDF reports | M7 |
 | `app/services` | Analysis orchestration, artifact storage, Celery tasks | M7 |
@@ -71,9 +71,10 @@ metadata, and feature attributions. Neither is presented as certainty.
 ### 4. Temporal discipline in ML (M6)
 
 Features at time *t* are computed strictly from commits with timestamp `< t`; labels use a fixed
-future window `[t + gap, t + gap + horizon]`. Evaluation uses expanding-window or purged
-time-based splits, never random row splits. Simple historical-frequency baselines are mandatory
-comparators.
+future window `[t + gap, t + gap + horizon)` with `gap >= 1`. Evaluation uses purged
+expanding-window time-based splits (purge = gap + horizon), never random row splits. A constant
+historical-frequency baseline is a mandatory comparator; models and thresholds are selected on
+validation folds only, and insufficient history returns an explicit no-prediction result.
 
 ### 5. Artifact storage outside PostgreSQL (M7)
 

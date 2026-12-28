@@ -34,7 +34,7 @@ This is an open-source engineering and research project. The predictive engine i
 | M3 — Architecture Graph | Implemented |
 | M4 — Evolution Engine | Implemented |
 | M5 — Risk Engine | Implemented |
-| M6 — Predictive ML | Planned |
+| M6 — Predictive ML | Implemented |
 | M7 — Backend Completion | Planned |
 | M8 — Frontend Implementation | Planned |
 | M9 — System Integration | Planned |
@@ -50,7 +50,7 @@ churn, co-change coupling, and leakage-safe historical snapshots. M5 produces de
 evidence-backed risk findings with explicit formulas, metrics, and investigation guidance.
 Module documentation: [Git analysis](docs/git-analysis.md), [Static analysis](docs/static-analysis.md),
 [Architecture graph](docs/graph-engine.md), [Evolution engine](docs/evolution-analysis.md),
-[Risk model](docs/risk-model.md).
+[Risk model](docs/risk-model.md), [ML methodology](docs/ml-methodology.md).
 
 ## Technology stack
 

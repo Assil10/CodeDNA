@@ -191,6 +191,29 @@ def test_limits_and_warnings() -> None:
     assert len(result.co_changes) <= 1
 
 
+def test_equal_author_dates_respect_parent_before_child() -> None:
+    # All commits share one second; SHA order (z -> a) would put the child first naively.
+    z_parent = commit(
+        "zparent",
+        1,
+        "alice@example.com",
+        [change("a.py", FileChangeKind.ADDED, 2, 0)],
+    )
+    a_child = commit(
+        "achild",
+        1,
+        "bob@example.com",
+        [change("a.py", FileChangeKind.MODIFIED, 3, 1)],
+        parents=("zparent",),
+    )
+    history = CommitHistory(commits=(a_child, z_parent))
+    snapshots = list(EvolutionEngine().iter_snapshots(history))
+    assert [s.commit_sha for s in snapshots] == ["zparent", "achild"]
+    assert snapshots[0].files == {}
+    assert snapshots[1].files["a.py"].change_count == 1
+    assert snapshots[1].changed_in_commit == ("a.py",)
+
+
 def test_empty_history() -> None:
     result = EvolutionEngine().analyze(CommitHistory())
     assert result.files == ()

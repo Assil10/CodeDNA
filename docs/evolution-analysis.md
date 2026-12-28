@@ -13,7 +13,7 @@ predictive features.
 ```
 CommitHistory (M1: newest-first commit details with first-parent file changes)
         │
-        ▼  _chronological(): oldest-first by (author_date, sha)
+        ▼  _chronological(): topology-aware oldest-first by (author_date, sha)
 _EvolutionState.apply_commit()
    ├── alias_to_canonical rename chaining (old path → new path)
    ├── per-file accumulators: change_count, insertions, deletions, contributors, lifecycle
@@ -30,9 +30,12 @@ commit*, while `changed_in_commit` provides the future label for M6 dataset cons
 
 ## Algorithms and decisions
 
-1. **Chronological ordering.** Commits are sorted oldest-first by `(author_date, sha)`. Author date
-   reflects when work was written even after rebases/cherry-picks; SHA breaks ties deterministically.
-   When `CommitHistory.truncated` is true, an explicit warning is attached to the summary.
+1. **Chronological ordering.** Commits are ordered oldest-first with a topology-aware Kahn sort
+   whose priority queue is keyed by `(author_date, sha)`. Author date reflects when work was written
+   even after rebases/cherry-picks; respecting parent edges on equal timestamps (Git has one-second
+   resolution) prevents a child from being ordered before its parent. Shallow histories append
+   unresolved commits deterministically. When `CommitHistory.truncated` is true, an explicit
+   warning is attached to the summary.
 2. **Rename-aware identity.** When a `RENAMED` change links `old_path → new_path`, all aliases
    pointing to the old canonical identity are rebound to the new path, the accumulated file state
    is carried forward (never reset), and historical co-change pair keys are remapped and merged.
