@@ -18,7 +18,9 @@ flowchart TB
 
 The Compose stack contains `db`, `redis`, `backend`, `worker`, and `frontend`. `backend` and
 `worker` share the same image, artifact volume, and clone volume; `CODENA_ANALYSIS_MODE=celery`
-queues runs on the worker while `sync` executes them inline for local development.
+queues runs on the worker while `sync` executes them inline for local development. `db` and `redis`
+gate `backend` on `service_healthy`; `backend` exposes an HTTP healthcheck on `/api/v1/health` that
+gates `worker` and `frontend`, and `frontend` has its own HTTP healthcheck.
 
 ## Configuration
 

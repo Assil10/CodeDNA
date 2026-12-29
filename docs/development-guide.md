@@ -41,8 +41,13 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npx playwright install chromium  # once per machine
+npm run test:e2e
 Pop-Location
 ```
+
+End-to-end tests boot a real FastAPI backend with a generated Git history and the built frontend
+via `vite preview`; see [system-integration.md](system-integration.md) for the harness details.
 
 Docker stack:
 

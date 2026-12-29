@@ -48,6 +48,10 @@ def test_extract_history_captures_changes_renames_and_merges(
         assert any(
             c.commit.is_merge and c.commit.message == "merge feature" for c in history.commits
         )
+        assert sum(c.commit.is_merge for c in history.commits) == 1
+        assert all(
+            not c.commit.is_merge for c in history.commits if c.commit.message != "merge feature"
+        )
 
         rename_commit = next(c for c in history.commits if c.commit.message == "modify and rename")
         by_path = {change.path: change for change in rename_commit.changes}

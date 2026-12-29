@@ -8,6 +8,7 @@ from math import ceil
 
 from pydantic import BaseModel, Field
 
+from app.core.redaction import redact_secrets
 from app.modules.evolution.models import EvolutionAnalysis, EvolutionSummary
 from app.modules.git_intel.models import CommitDetail, CommitHistory, FileChangeKind
 from app.modules.graph.models import EdgeKind
@@ -223,7 +224,7 @@ class RiskEngine:
                 EvidenceItem(
                     kind="commit",
                     reference=detail.commit.sha[:12],
-                    detail=f"{detail.commit.message.strip()} [{summary}]",
+                    detail=f"{redact_secrets(detail.commit.message.strip())} [{summary}]",
                     date=detail.commit.author_date,
                 )
             )

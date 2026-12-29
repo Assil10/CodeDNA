@@ -86,10 +86,11 @@ def _parse_log(raw: bytes) -> list[CommitInfo]:
             message,
         ) = fields
         try:
+            parents = tuple(decode_git_bytes(p) for p in parents_raw.split() if p)
             commits.append(
                 CommitInfo(
                     sha=decode_git_bytes(sha),
-                    parents=tuple(decode_git_bytes(p) for p in parents_raw.split() if p),
+                    parents=parents,
                     author_name=decode_git_bytes(author)
                     .encode("utf-8", "replace")
                     .decode("utf-8", "replace"),
@@ -105,7 +106,7 @@ def _parse_log(raw: bytes) -> list[CommitInfo]:
                     .decode("utf-8", "replace"),
                     commit_date=datetime.fromisoformat(decode_git_bytes(commit_date)),
                     message=decode_git_bytes(message).strip(),
-                    is_merge=bool(parents_raw.split()),
+                    is_merge=len(parents) > 1,
                 )
             )
         except ValueError as exc:

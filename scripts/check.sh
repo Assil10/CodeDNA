@@ -26,6 +26,7 @@ fi
     npm run typecheck
     npm test
     npm run build
+    npm run test:e2e
 )
 
 echo "All CodeDNA checks passed."

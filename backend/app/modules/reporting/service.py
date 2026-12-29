@@ -12,6 +12,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from app.core.redaction import redact_secrets
 from app.modules.explanation.engine import ExplanationEngine
 from app.modules.ml.models import MLExperiment
 from app.modules.reporting.models import CodeDNAReport
@@ -46,7 +47,7 @@ class ReportService:
         )
 
     def to_json(self, report: CodeDNAReport) -> str:
-        return json.dumps(report.model_dump(mode="json"), indent=2, sort_keys=True)
+        return redact_secrets(json.dumps(report.model_dump(mode="json"), indent=2, sort_keys=True))
 
     def to_pdf(self, report: CodeDNAReport) -> bytes:
         buffer = io.BytesIO()
@@ -61,14 +62,15 @@ class ReportService:
             Paragraph("CodeDNA Repository Intelligence Report", styles["Title"]),
             Spacer(1, 12),
             Paragraph(
-                f"Run: {escape(report.run_id)} &middot; Repository: {escape(report.repository)}"
+                f"Run: {escape(redact_secrets(report.run_id))} &middot; Repository: "
+                f"{escape(redact_secrets(report.repository))}"
                 f" &middot; Commit: {escape(report.commit_sha or 'unknown')}",
                 styles["Normal"],
             ),
             Spacer(1, 10),
             Paragraph("Summary", styles["Heading2"]),
-            Paragraph(escape(report.summary.summary), styles["BodyText"]),
-            Paragraph(escape(report.summary.confidence_note), styles["BodyText"]),
+            Paragraph(escape(redact_secrets(report.summary.summary)), styles["BodyText"]),
+            Paragraph(escape(redact_secrets(report.summary.confidence_note)), styles["BodyText"]),
             Spacer(1, 10),
             Paragraph("Deterministic Risk Findings", styles["Heading2"]),
         ]
@@ -80,7 +82,7 @@ class ReportService:
                     escape(finding.category.value),
                     escape(finding.severity.value),
                     f"{finding.score:.3f}",
-                    escape(finding.target[:80]),
+                    escape(redact_secrets(finding.target[:80])),
                     f"{finding.confidence:.2f}",
                 ]
             )
@@ -107,7 +109,8 @@ class ReportService:
         if experiment.status.value == "insufficient_data":
             story.append(
                 Paragraph(
-                    "Insufficient data: " + escape(experiment.insufficient_reason or "unknown"),
+                    "Insufficient data: "
+                    + escape(redact_secrets(experiment.insufficient_reason or "unknown")),
                     styles["BodyText"],
                 )
             )
@@ -133,9 +136,11 @@ class ReportService:
                 Paragraph(
                     "Highest-probability file: "
                     + escape(
-                        max(experiment.predictions, key=lambda p: p.probability).path
-                        if experiment.predictions
-                        else "none"
+                        redact_secrets(
+                            max(experiment.predictions, key=lambda p: p.probability).path
+                            if experiment.predictions
+                            else "none"
+                        )
                     ),
                     styles["BodyText"],
                 )
@@ -144,6 +149,6 @@ class ReportService:
         story.append(Spacer(1, 10))
         story.append(Paragraph("Warnings and Limitations", styles["Heading2"]))
         for note in [*report.warnings, *report.summary.limitations]:
-            story.append(Paragraph("&bull; " + escape(note), styles["BodyText"]))
+            story.append(Paragraph("&bull; " + escape(redact_secrets(note)), styles["BodyText"]))
         doc.build(story)
         return buffer.getvalue()

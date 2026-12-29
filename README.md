@@ -37,7 +37,7 @@ This is an open-source engineering and research project. The predictive engine i
 | M6 — Predictive ML | Implemented |
 | M7 — Backend Completion | Implemented |
 | M8 — Frontend Implementation | Implemented |
-| M9 — System Integration | Planned |
+| M9 — System Integration | Implemented |
 | M10 — Final Release | Planned |
 
 M0 delivers the repository foundation (typed configuration, structured logging, health endpoints,
@@ -51,7 +51,8 @@ evidence-backed risk findings with explicit formulas, metrics, and investigation
 Module documentation: [Git analysis](docs/git-analysis.md), [Static analysis](docs/static-analysis.md),
 [Architecture graph](docs/graph-engine.md), [Evolution engine](docs/evolution-analysis.md),
 [Risk model](docs/risk-model.md), [ML methodology](docs/ml-methodology.md),
-[Backend completion](docs/backend-completion.md), [Frontend implementation](docs/frontend.md).
+[Backend completion](docs/backend-completion.md), [Frontend implementation](docs/frontend.md),
+[System integration](docs/system-integration.md).
 
 ## Technology stack
 
@@ -80,7 +81,7 @@ Windows (PowerShell):
 py -3.12 -m venv backend\.venv
 backend\.venv\Scripts\python -m pip install -e "backend[dev]"
 Push-Location backend; .\.venv\Scripts\python -m pytest; Pop-Location
-cd frontend; npm install; npm test; npm run build
+cd frontend; npm install; npm test; npm run build; npx playwright install chromium; npm run test:e2e
 ```
 
 Or run all checks from the repository root with `./scripts/check.ps1` (Windows) or
@@ -97,7 +98,8 @@ See [docs/development-guide.md](docs/development-guide.md) for details and
 
 Further module documents (`git-analysis.md`, `static-analysis.md`, `graph-engine.md`,
 `evolution-analysis.md`, `risk-model.md`, `ml-methodology.md`, `backend-completion.md`,
-`frontend.md`, `api-reference.md`, `security.md`, `database-schema.md`, `research-limitations.md`) are written
+`frontend.md`, `system-integration.md`, `api-reference.md`, `security.md`, `database-schema.md`,
+`research-limitations.md`) are written
 alongside their respective milestones.
 
 ## Security principles
