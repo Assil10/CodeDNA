@@ -35,6 +35,7 @@ class ConfigSummaryResponse(BaseModel):
     max_files_per_snapshot: int
     clone_timeout_seconds: int
     allowed_clone_hosts: tuple[str, ...]
+    analysis_mode: str
     auth_enabled: bool
 
 
@@ -60,5 +61,6 @@ def config_summary(
         max_files_per_snapshot=settings.max_files_per_snapshot,
         clone_timeout_seconds=settings.clone_timeout_seconds,
         allowed_clone_hosts=settings.allowed_clone_hosts,
+        analysis_mode=settings.analysis_mode,
         auth_enabled=settings.auth_enabled,
     )

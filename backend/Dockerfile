@@ -12,6 +12,7 @@ COPY pyproject.toml ./
 RUN pip install --upgrade pip && pip install .
 
 COPY app ./app
+COPY alembic.ini ./alembic.ini
 COPY alembic ./alembic
 RUN chown -R codena:codena /app
 

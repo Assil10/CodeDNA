@@ -126,3 +126,63 @@ def build_sample_repository(root: Path) -> Path:
         env=commit_env("Bob", "bob@example.com", datetime(2025, 1, 5, 10, tzinfo=UTC)),
     )
     return repo
+
+
+def build_history_repository(
+    root: Path, *, commits: int = 30, files: int = 8, seed: int = 11
+) -> Path:
+    """Create a deterministic multi-author repository with enough history for ML backtesting."""
+    import random
+
+    repo = init_repo(root)
+    rng = random.Random(seed)
+    paths = [f"pkg/mod{i:02d}.py" for i in range(files)]
+    base = datetime(2025, 1, 1, 10, tzinfo=UTC)
+    authors = [
+        ("Alice", "alice@example.com"),
+        ("Bob", "bob@example.com"),
+        ("Carol", "carol@example.com"),
+    ]
+
+    for i, path in enumerate(paths):
+        write_file(
+            repo,
+            path,
+            f"from pkg.mod{(i + 1) % files:02d} import value\nvalue = {i}\n"
+            + "".join(f"def f_{j}(x):\n    if x == {j}:\n        return x\n" for j in range(3)),
+        )
+    run_git(repo, "add", ".")
+    name, email = authors[0]
+    run_git(
+        repo,
+        "commit",
+        "-qm",
+        "initial commit",
+        env=commit_env(name, email, base),
+    )
+
+    for step in range(commits):
+        touched = [p for p in paths if rng.random() < (0.6 - 0.03 * paths.index(p))]
+        for path in touched:
+            index = paths.index(path)
+            next_module = (index + 1) % files
+            write_file(
+                repo,
+                path,
+                f"from pkg.mod{next_module:02d} import value\n"
+                f"value = {step}\n"
+                + "".join(
+                    f"def f_{j}(x):\n    if x == {j} or x == {step}:\n        return x + {step}\n"
+                    for j in range(3 + step % 3)
+                ),
+            )
+        run_git(repo, "add", ".")
+        name, email = authors[step % len(authors)]
+        run_git(
+            repo,
+            "commit",
+            "-qm",
+            f"change {step}",
+            env=commit_env(name, email, base.replace(day=1 + step)),
+        )
+    return repo

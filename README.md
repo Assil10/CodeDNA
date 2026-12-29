@@ -35,7 +35,7 @@ This is an open-source engineering and research project. The predictive engine i
 | M4 — Evolution Engine | Implemented |
 | M5 — Risk Engine | Implemented |
 | M6 — Predictive ML | Implemented |
-| M7 — Backend Completion | Planned |
+| M7 — Backend Completion | Implemented |
 | M8 — Frontend Implementation | Planned |
 | M9 — System Integration | Planned |
 | M10 — Final Release | Planned |
@@ -50,7 +50,8 @@ churn, co-change coupling, and leakage-safe historical snapshots. M5 produces de
 evidence-backed risk findings with explicit formulas, metrics, and investigation guidance.
 Module documentation: [Git analysis](docs/git-analysis.md), [Static analysis](docs/static-analysis.md),
 [Architecture graph](docs/graph-engine.md), [Evolution engine](docs/evolution-analysis.md),
-[Risk model](docs/risk-model.md), [ML methodology](docs/ml-methodology.md).
+[Risk model](docs/risk-model.md), [ML methodology](docs/ml-methodology.md),
+[Backend completion](docs/backend-completion.md).
 
 ## Technology stack
 
@@ -95,8 +96,9 @@ See [docs/development-guide.md](docs/development-guide.md) for details and
 - Architecture diagram: [docs/diagrams/architecture.mmd](docs/diagrams/architecture.mmd)
 
 Further module documents (`git-analysis.md`, `static-analysis.md`, `graph-engine.md`,
-`evolution-analysis.md`, `risk-model.md`, `ml-methodology.md`, `api-reference.md`, `security.md`,
-`database-schema.md`, `research-limitations.md`) are written alongside their respective milestones.
+`evolution-analysis.md`, `risk-model.md`, `ml-methodology.md`, `backend-completion.md`,
+`api-reference.md`, `security.md`, `database-schema.md`, `research-limitations.md`) are written
+alongside their respective milestones.
 
 ## Security principles
 

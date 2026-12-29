@@ -37,6 +37,7 @@ services:
       CODENA_CELERY_RESULT_BACKEND: redis://redis:6379/2
       CODENA_ARTIFACT_ROOT: /app/artifacts
       CODENA_CLONE_ROOT: /app/repos
+      CODENA_ANALYSIS_MODE: ${CODENA_ANALYSIS_MODE:-celery}
     volumes:
       - codena_artifacts:/app/artifacts
       - codena_repos:/app/repos
@@ -47,6 +48,28 @@ services:
         condition: service_healthy
     ports:
       - "8000:8000"
+
+  worker:
+    build:
+      context: ../backend
+    command: ["celery", "-A", "app.worker.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment:
+      CODENA_ENVIRONMENT: ${CODENA_ENVIRONMENT:-dev}
+      CODENA_LOG_LEVEL: ${CODENA_LOG_LEVEL:-INFO}
+      CODENA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-codena}:${POSTGRES_PASSWORD:-codena}@db:5432/${POSTGRES_DB:-codena}
+      CODENA_REDIS_URL: redis://redis:6379/0
+      CODENA_CELERY_BROKER_URL: redis://redis:6379/1
+      CODENA_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      CODENA_ARTIFACT_ROOT: /app/artifacts
+      CODENA_CLONE_ROOT: /app/repos
+    volumes:
+      - codena_artifacts:/app/artifacts
+      - codena_repos:/app/repos
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   frontend:
     build:

@@ -16,9 +16,9 @@ flowchart TB
     Worker --> Temp[Isolated clone workspace]
 ```
 
-In M0 the Compose stack contains `db`, `redis`, `backend`, and `frontend`. The Celery worker is
-added in M7 alongside persistent analysis jobs; M0 does not start a worker service that would fail
-due to missing task modules.
+The Compose stack contains `db`, `redis`, `backend`, `worker`, and `frontend`. `backend` and
+`worker` share the same image, artifact volume, and clone volume; `CODENA_ANALYSIS_MODE=celery`
+queues runs on the worker while `sync` executes them inline for local development.
 
 ## Configuration
 
@@ -40,7 +40,7 @@ Production requires `CODENA_SECRET_KEY` and fails fast at startup if absent.
 - API responses must not leak absolute server paths or secret-like strings found in repository
   content.
 
-Detailed implementation and validation arrive with M1/M7 and are documented in `docs/security.md`.
+Implemented and documented in [security.md](security.md).
 
 ## Background processing
 

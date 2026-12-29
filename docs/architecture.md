@@ -13,16 +13,16 @@ evolution analysis, deterministic risk detection, and experimental ML.
 | --- | --- | --- |
 | `app/core` | Configuration, structured logging, constants, shared security primitives | M0 |
 | `app/api` | FastAPI routers and Pydantic request/response schemas | M0, M3, M5, M7 |
-| `app/db` | SQLAlchemy models, session management, Alembic migrations | M7 (foundation in M0) |
+| `app/db` | SQLAlchemy models, session management, Alembic migrations | Implemented (M7) |
 | `app/modules/git_intel` | Clone/import, commits, file changes, branches, contributors | Implemented (M1) |
 | `app/modules/static_analysis` | Pluggable Python/JS/TS Tree-sitter & AST parsers | Implemented (M2) |
 | `app/modules/graph` | Typed directed graph, aggregation, cycles, metrics | Implemented (M3) |
 | `app/modules/evolution` | Churn, co-change, snapshots, temporal coupling | Implemented (M4) |
 | `app/modules/risk` | Deterministic indicators, evidence, hotspot detection | Implemented (M5) |
 | `app/modules/ml` | Dataset generation, leakage-safe backtesting, models, explanations | Implemented (M6) |
-| `app/modules/explanation` | Grounded natural-language explanations from stored evidence | M7 |
-| `app/modules/reporting` | JSON and PDF reports | M7 |
-| `app/services` | Analysis orchestration, artifact storage, Celery tasks | M7 |
+| `app/modules/explanation` | Grounded natural-language explanations from stored evidence | Implemented (M7) |
+| `app/modules/reporting` | JSON and PDF reports | Implemented (M7) |
+| `app/services` | Analysis orchestration, artifact storage, Celery tasks | Implemented (M7) |
 
 ## Data flow
 
