@@ -1,101 +1,165 @@
-import { useEffect, useState } from 'react';
-import { Activity, GitBranch, ShieldCheck } from 'lucide-react';
-import { fetchConfigSummary, fetchHealth, type ConfigSummary, type HealthStatus } from './lib/api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { QueryClient, QueryClientProvider, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Activity,
+  BarChart3,
+  FileBarChart2,
+  FolderGit2,
+  GitBranch,
+  KeyRound,
+  Network,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
+import {
+  fetchConfigSummary,
+  fetchHealth,
+  rerunAnalysis,
+  setAuthToken,
+  type RunSummary,
+} from './lib/api';
+import type { BackendState } from './lib/backendState';
+import { useRepositories, useRunDetail, useRuns } from './hooks/useRunData';
+import { OverviewPage } from './pages/OverviewPage';
+import { ExplorerPage } from './pages/ExplorerPage';
+import { GraphPage } from './pages/GraphPage';
+import { TimelinePage } from './pages/TimelinePage';
+import { RiskPage } from './pages/RiskPage';
+import { PredictionsPage } from './pages/PredictionsPage';
+import { ReportsPage } from './pages/ReportsPage';
 
-type BackendState =
-  | { kind: 'loading' }
-  | { kind: 'ready'; health: HealthStatus; config: ConfigSummary | null }
-  | { kind: 'error'; message: string };
+type PageId =
+  | 'overview'
+  | 'explorer'
+  | 'graph'
+  | 'timeline'
+  | 'risk'
+  | 'predictions'
+  | 'reports';
 
-const MILESTONES = [
-  'M1 Git Intelligence',
-  'M2 Static Analysis',
-  'M3 Architecture Graph',
-  'M4 Evolution Engine',
-  'M5 Risk Engine',
-  'M6 Predictive ML',
-  'M7 Backend Completion',
-  'M8 Frontend Implementation',
-  'M9 System Integration',
-  'M10 Final Release',
+const NAV_ITEMS: { id: PageId; label: string; icon: typeof GitBranch }[] = [
+  { id: 'overview', label: 'Overview', icon: Activity },
+  { id: 'explorer', label: 'Explorer', icon: FolderGit2 },
+  { id: 'graph', label: 'Graph', icon: Network },
+  { id: 'timeline', label: 'Timeline', icon: BarChart3 },
+  { id: 'risk', label: 'Risk', icon: ShieldAlert },
+  { id: 'predictions', label: 'Predictions', icon: Sparkles },
+  { id: 'reports', label: 'Reports', icon: FileBarChart2 },
 ];
 
-function StatusCard({ state }: { state: BackendState }) {
-  if (state.kind === 'loading') {
-    return (
-      <div className="rounded-lg border border-line bg-surface p-5" role="status">
-        <p className="text-sm text-muted">Checking backend connectivity…</p>
-      </div>
-    );
+function currentPage(): PageId {
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  return NAV_ITEMS.some((item) => item.id === hash) ? (hash as PageId) : 'overview';
+}
+
+function AuthControl({ required }: { required: boolean }) {
+  const [token, setToken] = useState('');
+  const [active, setActive] = useState(false);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthToken(token);
+    setActive(Boolean(token.trim()));
+    setToken('');
   }
 
-  if (state.kind === 'error') {
-    return (
-      <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-5" role="alert">
-        <p className="text-sm font-semibold text-amber-300">Backend unreachable</p>
-        <p className="mt-1 text-xs text-amber-200/80">{state.message}</p>
-      </div>
-    );
-  }
-
+  if (!required && !active) return null;
   return (
-    <div className="rounded-lg border border-line bg-surface p-5">
-      <div className="flex items-center gap-2 text-emerald-400">
-        <Activity className="h-4 w-4" aria-hidden="true" />
-        <span className="text-sm font-semibold">Backend connected</span>
-      </div>
-      <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-        <div>
-          <dt className="text-xs uppercase tracking-wider text-muted">Service</dt>
-          <dd className="mt-1 font-mono text-slate-100">{state.health.service}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wider text-muted">Version</dt>
-          <dd className="mt-1 font-mono text-slate-100">{state.health.version}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wider text-muted">Environment</dt>
-          <dd className="mt-1 font-mono text-slate-100">{state.health.environment}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wider text-muted">Languages</dt>
-          <dd className="mt-1 font-mono text-slate-100">
-            {state.config?.supported_languages.join(', ') ?? '—'}
-          </dd>
-        </div>
-      </dl>
-    </div>
+    <form onSubmit={submit} className="flex items-center gap-1.5" aria-label="Bearer authentication">
+      <KeyRound className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+      <input
+        type="password"
+        value={token}
+        onChange={(event) => setToken(event.target.value)}
+        placeholder={active ? 'Authenticated · replace token' : 'Bearer token'}
+        aria-label="Bearer token"
+        className="w-40 rounded border border-line bg-canvas px-2 py-1 font-mono text-[11px] outline-none focus:border-accent"
+      />
+      <button type="submit" className="rounded border border-line bg-elevated px-2 py-1 text-[11px]">
+        Set
+      </button>
+    </form>
   );
 }
 
-export default function App() {
-  const [state, setState] = useState<BackendState>({ kind: 'loading' });
+function AppBody() {
+  const [page, setPage] = useState<PageId>(currentPage);
+  const [backend, setBackend] = useState<BackendState>({ kind: 'loading' });
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [userPinnedRun, setUserPinnedRun] = useState(false);
+  const queryClient = useQueryClient();
+
+  const runs = useRuns();
+  const repositories = useRepositories();
+  const detail = useRunDetail(selectedRunId);
+  const rerun = useMutation({
+    mutationFn: (repositoryId: string) => rerunAnalysis(repositoryId),
+    onSuccess: (run) => {
+      setSelectedRunId(run.id);
+      setUserPinnedRun(true);
+      void queryClient.invalidateQueries({ queryKey: ['runs'] });
+      void queryClient.invalidateQueries({ queryKey: ['run'] });
+    },
+  });
+
+  useEffect(() => {
+    const onHashChange = () => setPage(currentPage());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-
     Promise.all([fetchHealth(controller.signal), fetchConfigSummary(controller.signal)])
       .then(([health, config]) => {
-        if (active) setState({ kind: 'ready', health, config });
+        if (active) setBackend({ kind: 'ready', health, config });
       })
       .catch((error: unknown) => {
         if (active && !controller.signal.aborted) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
-          setState({ kind: 'error', message });
+          setBackend({
+            kind: 'error',
+            message: error instanceof Error ? error.message : 'Unknown error',
+          });
         }
       });
-
     return () => {
       active = false;
       controller.abort();
     };
   }, []);
 
+  useEffect(() => {
+    if (userPinnedRun || !runs.data || runs.data.length === 0) return;
+    const firstSucceeded = runs.data.find((run) => run.status === 'succeeded');
+    const candidate = firstSucceeded?.id ?? runs.data[0].id;
+    setSelectedRunId((current) => current ?? candidate);
+  }, [runs.data, userPinnedRun]);
+
+  function navigate(next: PageId) {
+    window.location.hash = `#/${next}`;
+    setPage(next);
+  }
+
+  function selectRun(runId: string) {
+    setSelectedRunId(runId);
+    setUserPinnedRun(true);
+  }
+
+  function onAnalysisStarted(run: RunSummary) {
+    setSelectedRunId(run.id);
+    setUserPinnedRun(true);
+    void queryClient.invalidateQueries({ queryKey: ['run', run.id] });
+  }
+
+  const runError = detail.isError ? detail.error.message : null;
+  const activeRun = runs.data?.find((run) => run.id === selectedRunId) ?? null;
+  const authEnabled = backend.kind === 'ready' && (backend.config?.auth_enabled ?? false);
+
   return (
     <div className="min-h-screen bg-canvas text-slate-100">
       <header className="border-b border-line bg-surface/60">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3">
           <div className="flex items-center gap-3">
             <GitBranch className="h-6 w-6 text-accent" aria-hidden="true" />
             <div>
@@ -103,58 +167,82 @@ export default function App() {
               <p className="text-xs text-muted">Repository Intelligence Platform</p>
             </div>
           </div>
-          <span className="rounded border border-line bg-elevated px-2.5 py-1 font-mono text-xs text-accent">
-            M0 · Foundation
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            {activeRun && (
+              <span className="rounded border border-line bg-elevated px-2.5 py-1 font-mono text-[11px] text-muted">
+                run {activeRun.id.slice(0, 8)} · {activeRun.status}
+              </span>
+            )}
+            <AuthControl required={authEnabled} />
+          </div>
         </div>
+        <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = page === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-xs font-medium transition ${
+                  active
+                    ? 'border-accent text-accent'
+                    : 'border-transparent text-muted hover:text-slate-100'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-8 px-6 py-10">
-        <section className="space-y-3">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Architectural evolution, measured from repository history
-          </h2>
-          <p className="max-w-3xl text-sm leading-relaxed text-muted">
-            CodeDNA combines Git history, static structure, architectural graphs, explainable risk
-            indicators, and temporally validated experiments into one evidence-backed model of how a
-            codebase changes over time.
-          </p>
-        </section>
-
-        <StatusCard state={state} />
-
-        <section className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-lg border border-line bg-surface p-5">
-            <div className="flex items-center gap-2 text-accent">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <h3 className="text-sm font-semibold">Engineering foundation</h3>
-            </div>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
-              <li>FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL</li>
-              <li>React · TypeScript · Vite · Tailwind CSS</li>
-              <li>Structured JSON logging and typed configuration</li>
-              <li>Pytest, Vitest, Ruff, Mypy, ESLint, GitHub Actions</li>
-            </ul>
-          </div>
-          <div className="rounded-lg border border-line bg-surface p-5">
-            <h3 className="text-sm font-semibold text-accent">Milestone roadmap</h3>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {MILESTONES.map((milestone, index) => (
-                <span
-                  key={milestone}
-                  className={`rounded px-2 py-1 font-mono text-xs ${
-                    index === 0
-                      ? 'border border-accent/40 bg-accent/10 text-accent'
-                      : 'border border-line bg-elevated text-muted'
-                  }`}
-                >
-                  {milestone}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        {page === 'overview' && (
+          <OverviewPage
+            backend={backend}
+            runs={runs.data ?? []}
+            repositories={repositories.data ?? []}
+            activeRunId={selectedRunId}
+            summary={detail.data?.summary.summary}
+            warnings={detail.data?.summary.warnings ?? []}
+            error={runError}
+            onSelectRun={selectRun}
+            onAnalysisStarted={onAnalysisStarted}
+            onRerun={(id) => rerun.mutate(id)}
+          />
+        )}
+        {page === 'explorer' && <ExplorerPage runId={selectedRunId} detail={detail.data} />}
+        {page === 'graph' && <GraphPage runId={selectedRunId} />}
+        {page === 'timeline' && <TimelinePage runId={selectedRunId} />}
+        {page === 'risk' && <RiskPage detail={detail.data} />}
+        {page === 'predictions' && (
+          <PredictionsPage experiment={detail.data?.ml_experiment} />
+        )}
+        {page === 'reports' && <ReportsPage runId={selectedRunId} detail={detail.data} />}
       </main>
+
+      <footer className="border-t border-line py-4 text-center font-mono text-[11px] text-muted">
+        CodeDNA · Evidence-backed repository intelligence · experimental ML clearly separated
+      </footer>
     </div>
   );
+}
+
+function CodeDNAApp() {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 10_000 } } }),
+  );
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppBody />
+    </QueryClientProvider>
+  );
+}
+
+export default function App() {
+  return <CodeDNAApp />;
 }

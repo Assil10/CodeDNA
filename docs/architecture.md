@@ -87,6 +87,14 @@ under `CODENA_ARTIFACT_ROOT` and referenced by checksum/path metadata in the dat
 `create_app(settings)` accepts a validated `Settings` instance. Tests inject isolated settings and
 avoid reading developer `.env` files or mutating global state.
 
+### 7. Frontend state and rendering boundaries (M8)
+
+The React frontend uses hash routing for seven read/action pages and React Query for server state,
+with typed DTO parity against `app/api/schemas.py`. Bold numbers do not live in the browser:
+Cytoscape renders checksummed graph artifacts, Recharts plots extracted commit history, and
+`GroundedExplanationView` displays backend-generated explanations verbatim. A bearer token, when
+required, is held only in memory. See [frontend.md](frontend.md).
+
 ## Implemented in M0
 
 - `app/core/config.py`: `pydantic-settings` validated config with resource limits, allow-lists,
