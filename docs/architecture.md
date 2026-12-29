@@ -35,7 +35,6 @@ flowchart LR
     AG --> RK[Deterministic Risk Engine]
     EV --> RK
     EV --> ML[Predictive Instability Engine]
-    AG --> ML
     RK --> EX[Explanation Engine]
     ML --> EX
     RK --> API[FastAPI + PostgreSQL + Artifact Store]
@@ -94,6 +93,14 @@ with typed DTO parity against `app/api/schemas.py`. Bold numbers do not live in 
 Cytoscape renders checksummed graph artifacts, Recharts plots extracted commit history, and
 `GroundedExplanationView` displays backend-generated explanations verbatim. A bearer token, when
 required, is held only in memory. See [frontend.md](frontend.md).
+
+### 8. System integration and readiness (M9/M10)
+
+Playwright E2E specs drive a real FastAPI server, isolated SQLite/artifact/clone roots, a generated
+multi-commit Git repository, and the built frontend served by `vite preview`. Compose services use
+`service_healthy` gates rather than simple start-order dependencies. GitHub Actions executes the
+same browser suite and validates the Compose configuration. See
+[system-integration.md](system-integration.md) and [release-notes.md](release-notes.md).
 
 ## Implemented in M0
 

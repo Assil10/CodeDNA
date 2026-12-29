@@ -38,7 +38,7 @@ This is an open-source engineering and research project. The predictive engine i
 | M7 — Backend Completion | Implemented |
 | M8 — Frontend Implementation | Implemented |
 | M9 — System Integration | Implemented |
-| M10 — Final Release | Planned |
+| M10 — Final Release | Implemented (`v0.1.0`) |
 
 M0 delivers the repository foundation (typed configuration, structured logging, health endpoints,
 frontend shell, Docker Compose, CI). M1 adds safe repository cloning/import, commit and file-change
@@ -94,6 +94,8 @@ See [docs/development-guide.md](docs/development-guide.md) for details and
 
 - [Architecture](docs/architecture.md) · [System design](docs/system-design.md)
 - [Development guide](docs/development-guide.md)
+- [Release notes](docs/release-notes.md) · [Changelog](CHANGELOG.md) ·
+  [Research limitations](docs/research-limitations.md)
 - Architecture diagram: [docs/diagrams/architecture.mmd](docs/diagrams/architecture.mmd)
 
 Further module documents (`git-analysis.md`, `static-analysis.md`, `graph-engine.md`,
