@@ -371,7 +371,7 @@ export function OverviewPage({
               <span
                 key={milestone}
                 className={`rounded px-2 py-1 font-mono text-xs ${
-                  index <= 7
+                  index <= 9
                     ? 'border border-accent/40 bg-accent/10 text-accent'
                     : 'border border-line bg-elevated text-muted'
                 }`}
